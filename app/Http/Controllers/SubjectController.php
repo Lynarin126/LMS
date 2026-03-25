@@ -8,83 +8,87 @@ use Illuminate\Http\Request;
 
 class SubjectController extends Controller
 {
-    // Show subject list
+    // ✅ READ
     public function index()
     {
         $subjects = Subject::with('course')->latest()->get();
         return view('Subject.index', compact('subjects'));
     }
 
-    // Show create form
+    // ✅ CREATE
     public function create()
     {
         $courses = Course::orderBy('title')->get();
         return view('Subject.create', compact('courses'));
     }
 
-    // Store subject
-    // public function store(Request $request)
-    // {
-    //     $request->validate([
-    //         'course_id' => 'required',
-    //         'name' => 'required|string|max:255',
-    //         'code' => 'nullable|string|max:50',
-    //         'credit' => 'nullable|numeric',
-    //         'description' => 'nullable|string',
-    //         'is_active' => 'required'
-    //     ]);
+    // ✅ STORE
+    public function store(Request $request)
+    {
+        $request->validate([
+            'course_id'   => 'required|exists:courses,id',
+            'name'        => 'required|string|max:255',
+            'code'        => 'nullable|string|max:50',
+            'credit'      => 'nullable|numeric|min:0',
+            'description' => 'nullable|string',
+            'is_active'   => 'required|in:0,1',
+        ]);
 
-    //     Subject::create([
-    //         'course_id' => $request->course_id,
-    //         'name' => $request->name,
-    //         'code' => $request->code,
-    //         'credit' => $request->credit,
-    //         'description' => $request->description,
-    //         'is_active' => $request->is_active,
-    //     ]);
+        Subject::create([
+            'course_id'   => $request->course_id,
+            'name'        => $request->name,
+            'code'        => $request->code ?: null,
+            'credit'      => $request->credit,
+            'description' => $request->description,
+            'is_active'   => $request->is_active,
+        ]);
 
-    //     return redirect()->route('subject.index')
-    //         ->with('success', 'Subject created successfully');
-    // }
+        return redirect()->route('subject.index')
+                         ->with('success', 'Subject created successfully!');
+    }
 
-    // Edit subject
-    // public function edit($id)
-    // {
-    //     $subject = Subject::findOrFail($id);
-    //     $courses = Course::all();
+    // ✅ EDIT
+    public function edit($id)
+    {
+        $subject = Subject::findOrFail($id);
+        $courses = Course::orderBy('title')->get();
+        return view('Subject.edit', compact('subject', 'courses'));
+    }
 
-    //     return view('admin.subjects.edit', compact('subject','courses'));
-    // }
+    // ✅ UPDATE
+    public function update(Request $request, $id)
+    {
+        $subject = Subject::findOrFail($id);
 
-    // // Update subject
-    // public function update(Request $request, $id)
-    // {
-    //     $subject = Subject::findOrFail($id);
+        $request->validate([
+            'course_id'   => 'required|exists:courses,id',
+            'name'        => 'required|string|max:255',
+            'code'        => 'nullable|string|max:50',
+            'credit'      => 'nullable|numeric|min:0',
+            'description' => 'nullable|string',
+            'is_active'   => 'required|in:0,1',
+        ]);
 
-    //     $request->validate([
-    //         'course_id' => 'required',
-    //         'name' => 'required'
-    //     ]);
+        $subject->update([
+            'course_id'   => $request->course_id,
+            'name'        => $request->name,
+            'code'        => $request->code ?: null,
+            'credit'      => $request->credit,
+            'description' => $request->description,
+            'is_active'   => $request->is_active,
+        ]);
 
-    //     $subject->update([
-    //         'course_id' => $request->course_id,
-    //         'name' => $request->name,
-    //         'code' => $request->code,
-    //         'credit' => $request->credit,
-    //         'description' => $request->description,
-    //         'is_active' => $request->is_active,
-    //     ]);
+        return redirect()->route('subject.index')
+                         ->with('success', 'Subject updated successfully!');
+    }
 
-    //     return redirect()->route('subject.index')
-    //         ->with('success','Subject updated successfully');
-    // }
+    // ✅ DELETE
+    public function destroy($id)
+    {
+        $subject = Subject::findOrFail($id);
+        $subject->delete();
 
-    // // Delete subject
-    // public function destroy($id)
-    // {
-    //     $subject = Subject::findOrFail($id);
-    //     $subject->delete();
-
-    //     return back()->with('success','Subject deleted successfully');
-    // }
+        return redirect()->route('subject.index')
+                         ->with('success', 'Subject deleted successfully!');
+    }
 }

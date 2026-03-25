@@ -123,53 +123,87 @@
                                 <th scope="col" class="align-middle text-center w60">More</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr class="text-dark" style="height:40px">
-                                <td class="text-center align-middle">1</td>
-                                <td class="align-middle font-weight-bold">
-                                    Web Development Bootcamp 2026
-                                    <div class="small text-muted">ID: CRS-001</div>
-                                </td>
-                                <td class="align-middle" style="max-width: 300px">
-                                    <div class="text-truncate" title="Learn Fullstack development with Laravel and VueJS.">
-                                        Learn Fullstack development with Laravel and VueJS.
-                                    </div>
-                                </td>
-                                <td class="text-center align-middle">
-                                    <img src="https://via.placeholder.com/80x45" alt="Thumbnail" class="img-thumbnail"
-                                        style="height: 45px;">
-                                </td>
-                                <td class="text-center align-middle">
-                                    <button type="button" class="btn btn-danger btn-xs deleteCourse" value="1">
-                                        <i class="fas fa-trash-alt"></i>
-                                    </button>
-                                </td>
-                                <td class="text-center align-middle">
-                                    <button type="button" class="btn btn-primary btn-xs editCourse" value="1">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                </td>
-                                <td class="text-center align-middle">
-                                    <div class="dropdown">
-                                        <button type="button" class="btn btn-primary btn-xs" data-toggle="dropdown">
-                                            <i class="fas fa-ellipsis-v"></i>
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-right">
-                                            <button type="button" class="dropdown-item py-2">
-                                                <i class="fa fa-users mr-2"></i> View Students
-                                            </button>
-                                            <button type="button" class="dropdown-item py-2">
-                                                <i class="fa fa-chart-line mr-2"></i> Statistics
-                                            </button>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
+                       {{-- ✅ ជំនួសដោយ Dynamic Loop --}}
+<tbody>
+    @forelse($courses as $i => $course)
+        <tr class="text-dark" style="height:40px">
+            <td class="text-center align-middle">{{ $i + 1 }}</td>
+
+            <td class="align-middle font-weight-bold">
+                {{ $course->title }}
+                <div class="small text-muted">
+                    {{ $course->code ? 'ID: '.$course->code : '' }}
+                </div>
+            </td>
+
+            <td class="align-middle" style="max-width: 300px">
+                <div class="text-truncate" title="{{ $course->description }}">
+                    {{ $course->description ?? '-' }}
+                </div>
+            </td>
+
+            <td class="text-center align-middle">
+                @if($course->thumbnail)
+                    <img src="{{ asset('storage/'.$course->thumbnail) }}"
+                         alt="Thumbnail" class="img-thumbnail" style="height:45px;">
+                @else
+                    <img src="https://via.placeholder.com/80x45"
+                         alt="No Image" class="img-thumbnail" style="height:45px;">
+                @endif
+            </td>
+
+            <td class="text-center align-middle">
+                <form action="{{ route('course.destroy', $course->id) }}"
+                      method="POST" style="display:inline"
+                      id="deleteForm-{{ $course->id }}">
+                    @csrf @method('DELETE')
+                    <button type="button" class="btn btn-danger btn-xs deleteCourse"
+                            data-id="{{ $course->id }}">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </form>
+            </td>
+
+            <td class="text-center align-middle">
+                <a href="{{ route('course.edit', $course->id) }}"
+                   class="btn btn-primary btn-xs">
+                    <i class="fas fa-edit"></i>
+                </a>
+            </td>
+
+            <td class="text-center align-middle">
+                <div class="dropdown">
+                    <button type="button" class="btn btn-primary btn-xs"
+                            data-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a href="{{ route('course.show', $course->id) }}"
+                           class="dropdown-item py-2">
+                            <i class="fa fa-eye mr-2"></i> View Detail
+                        </a>
+                        <button type="button" class="dropdown-item py-2">
+                            <i class="fa fa-users mr-2"></i> View Students
+                        </button>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    @empty
+        <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+                <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                No courses found.
+            </td>
+        </tr>
+    @endforelse
+</tbody>
                     </table>
                 </div>
                 <div class="card-footer bg-white border-top-0">
-                    <p class="small text-muted mb-0">Showing 1 of 1 courses</p>
+                    <p class="small text-muted mb-0">
+    Showing {{ $courses->count() }} of {{ $courses->count() }} courses
+</p>
                 </div>
             </div>
         </div>

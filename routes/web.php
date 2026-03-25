@@ -103,13 +103,17 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('course')
-        ->name('course.')
-        ->middleware('role:admin|staff')
-        ->group(function () {
-            Route::get('/list', [CourseController::class, 'index'])->name('index');
-            Route::get('/create', [CourseController::class, 'create'])->name('create');
-            Route::post('/store', [CourseController::class, 'store'])->name('store');
-        });
+    ->name('course.')
+    ->middleware('role:admin|staff')
+    ->group(function () {
+        Route::get('/list',          [CourseController::class, 'index'])->name('index');
+        Route::get('/create',        [CourseController::class, 'create'])->name('create');
+        Route::post('/store',        [CourseController::class, 'store'])->name('store');
+        Route::get('/{course}/edit', [CourseController::class, 'edit'])->name('edit');
+        Route::put('/{course}',      [CourseController::class, 'update'])->name('update');
+        Route::delete('/{course}',   [CourseController::class, 'destroy'])->name('destroy');
+         Route::get('/{course}',      [CourseController::class, 'show'])->name('show');
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -123,6 +127,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [CourseCategoryController::class, 'index'])->name('index');
             Route::get('/create', [CourseCategoryController::class, 'create'])->name('create');
             Route::post('/store', [CourseCategoryController::class, 'store'])->name('store');
+            Route::get('/{category}/edit',     [CourseCategoryController::class, 'edit'])->name('edit');
+            Route::put('/{category}',          [CourseCategoryController::class, 'update'])->name('update');
+            Route::delete('/{category}',       [CourseCategoryController::class, 'destroy'])->name('destroy');
         });
 
     /*
@@ -138,6 +145,11 @@ Route::middleware('auth')->group(function () {
             Route::get('/create', [LessonContentController::class, 'create'])->name('create');
             Route::post('/store', [LessonContentController::class, 'store'])->name('store');
 
+            // ✅ Add Edit, Update, Delete
+            Route::get('/{lessonContent}/edit', [LessonContentController::class, 'edit'])->name('edit');
+            Route::put('/{lessonContent}', [LessonContentController::class, 'update'])->name('update');
+            Route::delete('/{lessonContent}', [LessonContentController::class, 'destroy'])->name('destroy');
+
             Route::get('/lesson-contents/{lessonContent}/open', [LessonContentController::class, 'open'])
                 ->name('lesson-contents.open');
 
@@ -145,6 +157,8 @@ Route::middleware('auth')->group(function () {
                 ->name('lesson-contents.download');
 
             Route::get('/show/{lessonContent}', [LessonContentController::class, 'show'])->name('show');
+            Route::get('/lesson-contents/{lessonContent}/open',     [LessonContentController::class, 'open'])->name('lesson-contents.open');
+            Route::get('/lesson-contents/{lessonContent}/download', [LessonContentController::class, 'download'])->name('lesson-contents.download');
         });
 
     /*
